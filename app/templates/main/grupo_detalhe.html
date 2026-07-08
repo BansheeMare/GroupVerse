@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "partials/card_grupo.html" import card_grupo %}
+{% block title %}{{ grupo.nome }} — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="detalhe-banner" style="{% if grupo.banner_url %}background-image:url('{{ url_for('static', filename=grupo.banner_url) }}');{% else %}background: linear-gradient(135deg, var(--surface-2), var(--surface));{% endif %}"></div>
+
+<div class="container">
+  <div class="detalhe-header">
+    <div class="detalhe-icone" style="{% if grupo.imagem_url %}background-image:url('{{ url_for('static', filename=grupo.imagem_url) }}');{% endif %}">
+      {% if not grupo.imagem_url %}{{ grupo.nome[0]|upper }}{% endif %}
+    </div>
+    <div class="detalhe-titulos">
+      <h1>{{ grupo.nome }}</h1>
+      <div class="detalhe-meta">
+        <span class="badge" style="background: var(--{{ grupo.plataforma }}-fraca); color: var(--{{ grupo.plataforma }});">
+          {% if grupo.plataforma == 'discord' %}🎮 Discord{% elif grupo.plataforma == 'telegram' %}✈️ Telegram{% else %}💬 WhatsApp{% endif %}
+        </span>
+        {% if grupo.categoria_nome %}<span>· {{ grupo.categoria_nome }}</span>{% endif %}
+        <span>· 👁 {{ grupo.visualizacoes }} visualizações</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detalhe-grid">
+    <div>
+      <div class="caixa">
+        <h3>Sobre o grupo</h3>
+        <p class="prosa">{{ grupo.descricao }}</p>
+      </div>
+
+      {% if grupo.tags %}
+      <div class="caixa">
+        <h3>Tags</h3>
+        <div class="card-grupo__tags">
+          {% for tag in grupo.tags %}
+            <a class="tag" href="{{ url_for('main.index', tag=tag.nome) }}">#{{ tag.nome }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if relacionados %}
+      <div class="caixa">
+        <h3>Grupos relacionados</h3>
+        <div class="relacionados-grid">
+          {% for r in relacionados %}
+            {{ card_grupo(r) }}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="painel-lateral">
+      <h3>Entrar no grupo</h3>
+      <p class="prosa" style="margin-bottom:10px;">{{ grupo.descricao_curta }}</p>
+      <a class="btn btn--primary btn--bloco" href="{{ url_for('main.grupo_entrar', grupo_id=grupo.id) }}" target="_blank" rel="noopener">
+        Entrar agora →
+      </a>
+      {% if current_user %}
+        <button class="btn btn--ghost btn--bloco" id="btnFavoritar" data-grupo-id="{{ grupo.id }}" style="margin-top:10px;">
+          {% if favorito %}★ Favoritado{% else %}☆ Favoritar{% endif %}
+        </button>
+      {% endif %}
+      {% if current_user and (current_user.id == grupo.dono_id or current_user.role in ('admin','moderador')) %}
+        <a class="btn btn--ghost btn--bloco" style="margin-top:10px;" href="{{ url_for('main.grupo_editar', grupo_id=grupo.id) }}">✎ Editar grupo</a>
+      {% endif %}
+
+      <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); font-size:.8rem; color: var(--texto-fraco);">
+        Divulgado por <strong>{{ grupo.dono_username }}</strong><br>
+        Criado em {{ grupo.criado_em | data_br }}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const btnFavoritar = document.getElementById("btnFavoritar");
+  if (btnFavoritar) {
+    btnFavoritar.addEventListener("click", function () {
+      fetch(`/api/grupo/${btnFavoritar.dataset.grupoId}/favoritar`, {
+        method: "POST",
+        headers: { "X-CSRFToken": GH.getCsrfToken() },
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          btnFavoritar.textContent = data.favorito ? "★ Favoritado" : "☆ Favoritar";
+          GH.toast(data.favorito ? "Adicionado aos favoritos!" : "Removido dos favoritos.", "success");
+        })
+        .catch(() => GH.toast("Não foi possível favoritar agora.", "error"));
+    });
+  }
+</script>
+{% endblock %}

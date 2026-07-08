@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada{% endblock %}
+{% block content %}
+<div class="pagina-erro">
+  <div class="pagina-erro__codigo">404</div>
+  <h1>Página não encontrada</h1>
+  <p style="color:var(--texto-muted); margin-bottom:20px;">O grupo ou página que você procura não existe ou foi removido.</p>
+  <a class="btn btn--primary" href="{{ url_for('main.index') }}">Voltar para o início</a>
+</div>
+{% endblock %}

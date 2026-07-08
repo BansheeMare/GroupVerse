@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Acesso negado{% endblock %}
+{% block content %}
+<div class="pagina-erro">
+  <div class="pagina-erro__codigo">403</div>
+  <h1>Acesso negado</h1>
+  <p style="color:var(--texto-muted); margin-bottom:20px;">Você não tem permissão para acessar esta página.</p>
+  <a class="btn btn--primary" href="{{ url_for('main.index') }}">Voltar para o início</a>
+</div>
+{% endblock %}

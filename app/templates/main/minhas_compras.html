@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Minhas compras — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+  <div class="secao__cabecalho">
+    <h1>Minhas compras de visibilidade</h1>
+    <a href="{{ url_for('main.painel') }}" class="btn btn--ghost">← Meu painel</a>
+  </div>
+
+  {% if compras %}
+  <div class="tabela-wrapper">
+    <table class="tabela">
+      <thead>
+        <tr><th>Grupo</th><th>Plano</th><th>Valor</th><th>Status</th><th>Válido até</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for c in compras %}
+        <tr>
+          <td>{{ c.grupo_nome }}</td>
+          <td>{{ c.plano_nome }} (+{{ c.visibilidade }})</td>
+          <td>R$ {{ centavos_para_reais(c.preco_centavos) }}</td>
+          <td><span class="badge badge--{{ c.status }}">{{ c.status | capitalize }}</span></td>
+          <td>{{ c.fim_em | data_br if c.fim_em else '—' }}</td>
+          <td class="tabela-acoes">
+            <a class="btn btn--ghost btn--pequeno" href="{{ url_for('main.compra_checkout', compra_id=c.id) }}">Ver</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="vazio"><div class="vazio__icone">🧾</div><p>Você ainda não comprou nenhum plano de visibilidade.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

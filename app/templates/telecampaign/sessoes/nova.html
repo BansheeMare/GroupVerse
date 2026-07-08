@@ -1,0 +1,41 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Nova sessão · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Nova sessão</div>
+        <div class="page-subtitle">Conecte uma conta do Telegram usando a API do Telethon</div>
+    </div>
+</div>
+
+<div class="card form-section">
+    <form method="post">
+        <div class="form-group">
+            <label>Nome da sessão</label>
+            <input type="text" name="nome" placeholder="Ex: Conta principal" value="{{ form.get('nome', '') }}" required>
+            <div class="hint">Um apelido só para identificar essa sessão no painel.</div>
+        </div>
+
+        <div class="form-group">
+            <label>API ID</label>
+            <input type="text" name="api_id" placeholder="123456" value="{{ form.get('api_id', '') }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>API Hash</label>
+            <input type="text" name="api_hash" placeholder="a1b2c3d4e5f6..." value="{{ form.get('api_hash', '') }}" required>
+            <div class="hint">Obtenha em <span class="cell-mono">my.telegram.org</span> → API Development Tools.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" name="telefone" placeholder="+55 61 90000-0000" value="{{ form.get('telefone', '') }}" required>
+            <div class="hint">Com código do país, formato internacional.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Enviar código de verificação</button>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}GroupVerse — Divulgação de Grupos{% endblock %}</title>
+<meta name="description" content="Encontre e divulgue grupos de Discord, Telegram e WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+{% block head %}{% endblock %}
+</head>
+<body>
+<a href="#conteudo" class="pular-link">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="container topo__inner">
+    <a href="{{ url_for('main.index') }}" class="marca">
+      <span class="marca__icone">🧭</span>
+      <span class="marca__texto">Group<strong>Verse</strong></span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav" id="navPrincipal">
+      <a href="{{ url_for('main.index') }}" class="nav__link">Explorar</a>
+      {% if current_user %}
+        <a href="{{ url_for('main.painel') }}" class="nav__link">Meu painel</a>
+        {% if current_user.role in ('admin', 'moderador') %}
+          <a href="{{ url_for('admin.dashboard') }}" class="nav__link">Administração</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="topo__acoes">
+      <button id="btnTema" class="btn-icone" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+        <svg id="iconeLua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconeSol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+
+      {% if current_user %}
+        <div class="menu-usuario">
+          <button class="chip-usuario" id="btnUsuario">
+            <span class="avatar">{{ current_user.username[0]|upper }}</span>
+            <span>{{ current_user.username }}</span>
+          </button>
+          <div class="dropdown" id="dropdownUsuario">
+            <span class="dropdown__badge badge badge--{{ current_user.role }}">{{ current_user.role }}</span>
+            <a href="{{ url_for('main.painel') }}">Meus grupos</a>
+            <a href="{{ url_for('main.grupo_novo') }}">+ Novo grupo</a>
+            <a href="{{ url_for('auth.logout') }}" class="dropdown__sair">Sair</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn--ghost">Entrar</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn--primary">Cadastrar</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div class="toasts" id="toasts">
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% for categoria, msg in mensagens %}
+      <div class="toast toast--{{ categoria }}" data-toast>
+        <span>{{ msg }}</span>
+        <button class="toast__fechar" aria-label="Fechar">&times;</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<main id="conteudo">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="rodape">
+  <div class="container rodape__inner">
+    <p>&copy; {{ 2026 }} GroupVerse — plataforma de divulgação de grupos.</p>
+    <p class="rodape__discreto">By Ragnarok</p>
+  </div>
+</footer>
+
+<div class="overlay-modal" id="overlayConfirmacao">
+  <div class="modal">
+    <h3>Confirmar ação</h3>
+    <p data-modal-mensagem>Tem certeza que deseja continuar?</p>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn--ghost" data-modal-cancelar>Cancelar</button>
+      <button type="button" class="btn btn--perigo" data-modal-confirmar>Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

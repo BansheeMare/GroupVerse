@@ -1,0 +1,114 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Dashboard · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Visão geral das suas campanhas e envios</div>
+    </div>
+    <a href="{{ url_for('campanhas.nova') }}" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Nova campanha
+    </a>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: 18px;">
+    <div class="card stat-card">
+        <div class="stat-icon primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7-7 18-2.5-7.5L3 11z"/></svg>
+        </div>
+        <div class="stat-value">{{ total_campanhas }}</div>
+        <div class="stat-label">Campanhas cadastradas</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-value">{{ leads_capturados }}</div>
+        <div class="stat-label">Leads capturados</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+        </div>
+        <div class="stat-split">
+            <div class="split-item split-success">
+                <span class="split-value">{{ mensagens_sucesso }}</span>
+                <span class="split-tag">sucesso</span>
+            </div>
+            <div class="split-item split-error">
+                <span class="split-value">{{ mensagens_erro }}</span>
+                <span class="split-tag">erro</span>
+            </div>
+        </div>
+        <div class="stat-label">Mensagens enviadas</div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M10 18h4"/></svg>
+        </div>
+        <div class="stat-value">{{ total_sessoes_ativas }}</div>
+        <div class="stat-label">Sessões ativas · {{ total_grupos }} grupos</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="table-wrap">
+        <div style="padding: 16px 18px 4px;">
+            <div class="section-title">Campanhas recentes</div>
+        </div>
+        {% if campanhas_recentes %}
+        <table>
+            <thead>
+                <tr><th>Nome</th><th>Grupo</th><th>Mensagens</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for c in campanhas_recentes %}
+                <tr onclick="window.location='{{ url_for('campanhas.ver', campanha_id=c.id) }}'" style="cursor:pointer;">
+                    <td>{{ c.nome }}</td>
+                    <td class="cell-dim">{{ c.grupo_nome }}</td>
+                    <td class="cell-dim">{{ c.total_mensagens }}</td>
+                    <td><span class="badge badge-{{ c.status }}">{{ c.status|status_label }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>Nenhuma campanha criada ainda.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <div style="padding: 16px 18px 4px;">
+            <div class="section-title">Últimos envios</div>
+        </div>
+        {% if ultimos_logs %}
+        <table>
+            <thead>
+                <tr><th>Campanha</th><th>Status</th><th>Quando</th></tr>
+            </thead>
+            <tbody>
+                {% for l in ultimos_logs %}
+                <tr>
+                    <td>{{ l.campanha_nome or '—' }}</td>
+                    <td><span class="badge badge-{{ l.status }}">{{ l.status|status_label }}</span></td>
+                    <td class="cell-dim">{{ l.enviado_em }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>Nenhum envio registrado ainda.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

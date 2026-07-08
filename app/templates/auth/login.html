@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Entrar — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="form-caixa">
+  <h1>Bem-vindo de volta</h1>
+  <p class="form-subtitulo">Entre para divulgar e gerenciar seus grupos.</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="campo">
+      {{ form.username.label }}
+      {{ form.username(placeholder="seu usuário ou e-mail", autofocus=true) }}
+      {% for erro in form.username.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="campo">
+      {{ form.password.label }}
+      {{ form.password(placeholder="••••••••") }}
+      {% for erro in form.password.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="checkbox-linha">
+      {{ form.lembrar() }} {{ form.lembrar.label }}
+    </div>
+    <button type="submit" class="btn btn--primary btn--bloco" style="margin-top:18px;">Entrar</button>
+  </form>
+
+  <p class="form-rodape">Ainda não tem conta? <a href="{{ url_for('auth.register') }}">Cadastre-se</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Verificar sessão · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Verificar sessão</div>
+        <div class="page-subtitle">{{ sessao.nome }} · {{ sessao.telefone }}</div>
+    </div>
+</div>
+
+<div class="card form-section">
+    {% if etapa == 'codigo' %}
+    <form method="post">
+        <input type="hidden" name="etapa" value="codigo">
+        <div class="form-group">
+            <label>Código enviado ao Telegram</label>
+            <input type="text" class="code-input" name="codigo" placeholder="00000" maxlength="6" autofocus required>
+            <div class="hint">Verifique o app do Telegram (mensagem do Telegram, não SMS).</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Confirmar código</button>
+    </form>
+    {% else %}
+    <form method="post">
+        <input type="hidden" name="etapa" value="senha">
+        <div class="form-group">
+            <label>Senha de verificação em duas etapas</label>
+            <input type="password" name="senha" placeholder="••••••••" autofocus required>
+            <div class="hint">Essa conta possui autenticação de dois fatores ativada.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Confirmar senha</button>
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}

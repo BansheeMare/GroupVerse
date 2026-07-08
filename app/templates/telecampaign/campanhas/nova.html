@@ -1,0 +1,107 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Nova campanha · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Nova campanha</div>
+        <div class="page-subtitle">Defina o grupo, a sessão e as mensagens agendadas</div>
+    </div>
+</div>
+
+{% if not grupos or not sessoes %}
+<div class="card">
+    <div class="empty-state" style="padding: 30px 10px;">
+        <p>Você precisa de ao menos uma sessão ativa e um grupo cadastrado antes de criar uma campanha.</p>
+        <div style="display:flex; gap:10px; justify-content:center;">
+            {% if not sessoes %}<a href="{{ url_for('sessoes.nova') }}" class="btn btn-primary">Conectar sessão</a>{% endif %}
+            {% if not grupos %}<a href="{{ url_for('grupos.novo') }}" class="btn btn-ghost">Adicionar grupo</a>{% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+
+<form method="post" class="form-section" style="max-width: 720px;">
+    <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">Informações gerais</div>
+
+        <div class="form-group">
+            <label>Nome da campanha</label>
+            <input type="text" name="nome" placeholder="Ex: Divulgação diária - Grupo VIP" value="{{ form.get('nome', '') }}" required>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label>Grupo</label>
+                <select name="grupo_id" required>
+                    <option value="">Selecione...</option>
+                    {% for g in grupos %}
+                    <option value="{{ g.id }}">{{ g.nome }} ({{ g.sessao_nome }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sessão de envio</label>
+                <select name="sessao_id" required>
+                    <option value="">Selecione...</option>
+                    {% for s in sessoes %}
+                    <option value="{{ s.id }}">{{ s.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Mensagens</div>
+        <div class="hint" style="margin-bottom: 14px;">Cada mensagem tem seu próprio horário de envio. Marque "repetir" para que ela seja enviada todos os dias nesse mesmo horário.</div>
+
+        <div id="mensagens-container"></div>
+
+        <button type="button" id="add-msg-btn" class="btn btn-ghost btn-block" style="margin-top: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar mensagem
+        </button>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px;">Criar campanha</button>
+</form>
+
+<template id="msg-template">
+    <div class="msg-row">
+        <div>
+            <textarea name="mensagem_texto[]" placeholder="Texto da mensagem..."></textarea>
+        </div>
+        <div>
+            <input type="time" name="mensagem_horario[]">
+            <div class="checkbox-row" style="margin-top: 8px;">
+                <input type="checkbox" name="mensagem_repetir[]" class="repetir-check">
+                <label style="margin:0; font-size:12px;">Repetir diariamente</label>
+            </div>
+        </div>
+        <button type="button" class="remove-msg">&times;</button>
+    </div>
+</template>
+
+<script>
+const container = document.getElementById('mensagens-container');
+const template = document.getElementById('msg-template');
+let msgIndex = 0;
+
+function addMensagem() {
+    const clone = template.content.cloneNode(true);
+    const checkbox = clone.querySelector('.repetir-check');
+    checkbox.value = msgIndex;
+    clone.querySelector('.remove-msg').addEventListener('click', (e) => {
+        e.target.closest('.msg-row').remove();
+    });
+    container.appendChild(clone);
+    msgIndex++;
+}
+
+document.getElementById('add-msg-btn').addEventListener('click', addMensagem);
+addMensagem();
+</script>
+
+{% endif %}
+{% endblock %}

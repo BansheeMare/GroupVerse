@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Impulsionar {{ grupo.nome }} — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px; max-width: 900px;">
+  <div class="secao__cabecalho">
+    <h1>Impulsionar "{{ grupo.nome }}"</h1>
+    <a href="{{ url_for('main.painel') }}" class="btn btn--ghost">← Voltar ao painel</a>
+  </div>
+  <p class="prosa">
+    Compre um plano de visibilidade para o seu grupo aparecer mais acima nas listagens e na busca
+    durante o período contratado. A prioridade atual do grupo é <strong>{{ grupo.prioridade }}</strong>.
+  </p>
+
+  {% if compras_ativas %}
+  <div class="caixa" style="border-color: var(--sucesso);">
+    <h3>Impulsionamento ativo</h3>
+    {% for c in compras_ativas %}
+      <p class="prosa">
+        Plano <strong>{{ c.plano_nome }}</strong>: +{{ c.visibilidade }} de visibilidade,
+        válido até {{ c.fim_em | data_br }}.
+      </p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if planos %}
+  <div class="planos-grid">
+    {% for plano in planos %}
+    <div class="plano-card">
+      <h3>{{ plano.nome }}</h3>
+      {% if plano.descricao %}<p class="prosa" style="margin:0;">{{ plano.descricao }}</p>{% endif %}
+      <div class="plano-card__preco">R$ {{ centavos_para_reais(plano.preco_centavos) }}</div>
+      <div class="plano-card__meta">
+        <span>+{{ plano.visibilidade }} visibilidade</span>
+        <span>{{ plano.duracao_dias }} dias</span>
+      </div>
+      <form method="post" action="{{ url_for('main.grupo_comprar_visibilidade', grupo_id=grupo.id, plano_id=plano.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--primary btn--bloco">Comprar este plano</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="vazio"><div class="vazio__icone">🚀</div><p>Nenhum plano de visibilidade disponível no momento.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Criar conta — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="form-caixa">
+  <h1>Criar sua conta</h1>
+  <p class="form-subtitulo">Leva menos de um minuto.</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="campo">
+      {{ form.username.label }}
+      {{ form.username(placeholder="seu_usuario", autofocus=true) }}
+      {% for erro in form.username.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="campo">
+      {{ form.email.label }}
+      {{ form.email(placeholder="voce@email.com") }}
+      {% for erro in form.email.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="campo">
+      {{ form.password.label }}
+      {{ form.password(placeholder="mínimo 6 caracteres") }}
+      {% for erro in form.password.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="campo">
+      {{ form.confirmar_senha.label }}
+      {{ form.confirmar_senha(placeholder="repita a senha") }}
+      {% for erro in form.confirmar_senha.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn--primary btn--bloco" style="margin-top:8px;">Criar conta</button>
+  </form>
+
+  <p class="form-rodape">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+</div>
+{% endblock %}

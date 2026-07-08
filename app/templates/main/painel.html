@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Meu painel — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+  <div class="secao__cabecalho">
+    <h1>Meu painel</h1>
+    <div style="display:flex; gap:10px;">
+      <a href="{{ url_for('main.minhas_compras') }}" class="btn btn--ghost">🧾 Minhas compras</a>
+      <a href="{{ url_for('main.grupo_novo') }}" class="btn btn--primary">+ Novo grupo</a>
+    </div>
+  </div>
+
+  <h2 style="font-size:1.1rem; margin: 26px 0 14px;">Meus grupos ({{ grupos|length }})</h2>
+  {% if grupos %}
+  <div class="tabela-wrapper">
+    <table class="tabela">
+      <thead>
+        <tr><th>Nome</th><th>Plataforma</th><th>Categoria</th><th>Prioridade</th><th>Views</th><th>Status</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for grupo in grupos %}
+        <tr>
+          <td><strong>{{ grupo.nome }}</strong></td>
+          <td>{{ grupo.plataforma | plataforma_nome }}</td>
+          <td>{{ grupo.categoria_nome or '—' }}</td>
+          <td>{{ grupo.prioridade }}</td>
+          <td>{{ grupo.visualizacoes }}</td>
+          <td>
+            {% if grupo.aprovado %}<span class="badge badge--usuario">Ativo</span>{% else %}<span class="badge badge--moderador">Pendente</span>{% endif %}
+          </td>
+          <td class="tabela-acoes">
+            <a class="btn btn--ghost btn--pequeno" href="{{ url_for('main.grupo_detalhe', grupo_id=grupo.id) }}">Ver</a>
+            <a class="btn btn--ghost btn--pequeno" href="{{ url_for('main.grupo_editar', grupo_id=grupo.id) }}">Editar</a>
+            <a class="btn btn--primary btn--pequeno" href="{{ url_for('main.grupo_impulsionar', grupo_id=grupo.id) }}">🚀 Impulsionar</a>
+            <form method="post" action="{{ url_for('main.grupo_excluir', grupo_id=grupo.id) }}" data-confirmar="Excluir o grupo &quot;{{ grupo.nome }}&quot;? Essa ação não pode ser desfeita.">
+              <button class="btn btn--perigo btn--pequeno" type="submit">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="vazio"><div class="vazio__icone">📭</div><p>Você ainda não cadastrou nenhum grupo.</p></div>
+  {% endif %}
+
+  <h2 style="font-size:1.1rem; margin: 36px 0 14px;">Meus favoritos ({{ favoritos|length }})</h2>
+  {% if favoritos %}
+    <div class="grid-grupos">
+      {% from "partials/card_grupo.html" import card_grupo %}
+      {% for grupo in favoritos %}{{ card_grupo(grupo) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="vazio"><div class="vazio__icone">⭐</div><p>Você ainda não favoritou nenhum grupo.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

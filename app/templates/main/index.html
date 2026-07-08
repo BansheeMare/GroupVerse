@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "partials/card_grupo.html" import card_grupo %}
+
+{% block title %}Explorar grupos — GroupVerse{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <p class="hero__eyebrow">Discord · Telegram · WhatsApp</p>
+    <h1>Encontre o grupo certo, ou <span>divulgue o seu</span></h1>
+    <p>Centenas de comunidades de games, tecnologia, estudos e muito mais, organizadas por categoria e tags para você achar rápido.</p>
+
+    <div class="busca-caixa">
+      <input type="search" id="campoBusca" placeholder="Buscar por nome, descrição, categoria ou tag..." value="{{ filtros.q or '' }}" autocomplete="off">
+      <button class="btn btn--primary" id="btnBuscar">Buscar</button>
+    </div>
+
+    <div class="filtros" id="filtrosPlataforma">
+      <button class="filtro-chip {% if not filtros.plataforma %}ativo{% endif %}" data-plataforma="">Todas</button>
+      <button class="filtro-chip {% if filtros.plataforma == 'discord' %}ativo{% endif %}" data-plataforma="discord">🎮 Discord</button>
+      <button class="filtro-chip {% if filtros.plataforma == 'telegram' %}ativo{% endif %}" data-plataforma="telegram">✈️ Telegram</button>
+      <button class="filtro-chip {% if filtros.plataforma == 'whatsapp' %}ativo{% endif %}" data-plataforma="whatsapp">💬 WhatsApp</button>
+    </div>
+
+    <div class="selects-filtro">
+      <select id="selectCategoria">
+        <option value="">Todas as categorias</option>
+        {% for c in categorias %}
+          <option value="{{ c.id }}" {% if filtros.categoria == c.id %}selected{% endif %}>{{ c.nome }} ({{ c.total_grupos }})</option>
+        {% endfor %}
+      </select>
+      <select id="selectTag">
+        <option value="">Todas as tags</option>
+        {% for t in tags %}
+          <option value="{{ t.nome }}" {% if filtros.tag == t.nome %}selected{% endif %}>#{{ t.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container">
+    <div class="secao__cabecalho">
+      <h2>Grupos em destaque</h2>
+      <span class="resultado-info" id="resultadoInfo">{{ pag.total_itens }} grupo(s) encontrado(s)</span>
+    </div>
+
+    <div class="grid-grupos" id="gridGrupos">
+      {% for grupo in grupos %}
+        {{ card_grupo(grupo) }}
+      {% else %}
+        <div class="vazio" style="grid-column: 1/-1;">
+          <div class="vazio__icone">🔍</div>
+          <p>Nenhum grupo encontrado com esses filtros.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="paginacao" id="paginacao">
+      {% if pag.tem_anterior %}
+        <a href="{{ url_for('main.index', pagina=pag.pagina-1, **filtros) }}">‹ Anterior</a>
+      {% endif %}
+      <span class="atual">{{ pag.pagina }} / {{ pag.total_paginas }}</span>
+      {% if pag.tem_proxima %}
+        <a href="{{ url_for('main.index', pagina=pag.pagina+1, **filtros) }}">Próxima ›</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/busca.js') }}"></script>
+{% endblock %}

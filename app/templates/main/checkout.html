@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Pagamento — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px; max-width: 620px;">
+  <div class="secao__cabecalho">
+    <h1>Pagamento do impulsionamento</h1>
+    <a href="{{ url_for('main.minhas_compras') }}" class="btn btn--ghost">← Minhas compras</a>
+  </div>
+
+  <div class="caixa">
+    <h3>Resumo do pedido #{{ compra.id }}</h3>
+    <div class="checkout-resumo"><span>Grupo</span><span>{{ compra.grupo_nome }}</span></div>
+    <div class="checkout-resumo"><span>Plano</span><span>{{ compra.plano_nome }}</span></div>
+    <div class="checkout-resumo"><span>Visibilidade</span><span>+{{ compra.visibilidade }}</span></div>
+    <div class="checkout-resumo"><span>Duração</span><span>{{ compra.duracao_dias }} dias</span></div>
+    <div class="checkout-resumo"><span>Total</span><span>R$ {{ centavos_para_reais(compra.preco_centavos) }}</span></div>
+  </div>
+
+  <div class="caixa" style="text-align:center;">
+    <h3>Pagar com pix</h3>
+    <style>
+      .check_url{
+        display: block;
+      }
+    </style>
+    {% if compra.status == 'pendente' %}
+      <p class="prosa">Sistema de pagamentos indisponivel no momento entre em contato com o suporte para adquirir um plano.</p>
+      <a class="check_url" href="https://discord.gg/AGNMyJbfwn">Discord</a>
+      <a class="check_url"href="https://wa.me/5562982339904">WhatsApp</a>
+      <a class="check_url"href="https://t.me/Skullet">Telegram</a>
+      <form method="post" action="{{ url_for('main.compra_cancelar', compra_id=compra.id) }}" style="margin-top:14px;" data-confirmar="Cancelar este pedido?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--perigo btn--pequeno">Cancelar pedido</button>
+      </form>
+
+    {% elif compra.status == 'aprovado' %}
+      <p class="prosa">✅ Pagamento aprovado! A visibilidade já foi aplicada ao grupo e fica ativa até {{ compra.fim_em | data_br }}.</p>
+    {% elif compra.status == 'expirado' %}
+      <p class="prosa">O período de visibilidade deste pedido já terminou.</p>
+    {% elif compra.status == 'recusado' %}
+      <p class="prosa">Este pagamento foi recusado. Você pode voltar e escolher um plano novamente.</p>
+    {% else %}
+      <p class="prosa">Este pedido foi cancelado.</p>
+    {% endif %}
+
+    <span class="badge badge--{{ compra.status }}" style="margin-top:10px; display:inline-block;">{{ compra.status | capitalize }}</span>
+  </div>
+</div>
+{% endblock %}

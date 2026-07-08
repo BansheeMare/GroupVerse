@@ -1,0 +1,95 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Dashboard</h1>
+
+<div class="cartoes-metricas">
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">👥</div></div>
+    <div class="metrica__valor">{{ metricas.total_usuarios }}</div>
+    <div class="metrica__label">Usuários cadastrados</div>
+  </div>
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">🗂</div></div>
+    <div class="metrica__valor">{{ metricas.total_grupos }}</div>
+    <div class="metrica__label">Grupos divulgados</div>
+  </div>
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">🌐</div></div>
+    <div class="metrica__valor">{{ metricas.total_acessos }}</div>
+    <div class="metrica__label">Acessos ao site</div>
+  </div>
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">🔍</div></div>
+    <div class="metrica__valor">{{ metricas.total_buscas }}</div>
+    <div class="metrica__label">Buscas realizadas</div>
+  </div>
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">👉</div></div>
+    <div class="metrica__valor">{{ metricas.total_cliques }}</div>
+    <div class="metrica__label">Cliques em "Entrar"</div>
+  </div>
+  <div class="metrica">
+    <div class="metrica__topo"><div class="metrica__icone">👁</div></div>
+    <div class="metrica__valor">{{ metricas.total_visualizacoes }}</div>
+    <div class="metrica__label">Visualizações de grupos</div>
+  </div>
+</div>
+
+<div class="duas-colunas">
+  <div class="caixa">
+    <h3>Acessos nos últimos 14 dias</h3>
+    {% if metricas.acessos_por_dia %}
+      <div class="barra-grafico">
+        {% set maximo = metricas.acessos_por_dia | map(attribute='total') | max %}
+        {% for dia in metricas.acessos_por_dia %}
+          <div class="barra-grafico__col" style="height: {{ (dia.total / maximo * 100) if maximo else 0 }}%;">
+            <span>{{ dia.total }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="barra-grafico-legendas">
+        {% for dia in metricas.acessos_por_dia %}<span>{{ dia.dia[5:] }}</span>{% endfor %}
+      </div>
+    {% else %}
+      <p class="prosa">Sem dados suficientes ainda.</p>
+    {% endif %}
+  </div>
+
+  <div class="caixa">
+    <h3>Grupos por plataforma</h3>
+    <ul class="lista-simples">
+      {% for p in metricas.por_plataforma %}
+        <li><span>{{ p.plataforma | plataforma_nome }}</span><strong>{{ p.total }}</strong></li>
+      {% else %}
+        <li>Nenhum grupo cadastrado ainda.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="duas-colunas" style="margin-top:20px;">
+  <div class="caixa">
+    <h3>Grupos mais visualizados</h3>
+    <ul class="lista-simples">
+      {% for g in metricas.top_grupos %}
+        <li><span>{{ g.nome }} <small style="color:var(--texto-fraco)">({{ g.plataforma | plataforma_nome }})</small></span><strong>{{ g.visualizacoes }} views</strong></li>
+      {% else %}
+        <li>Nenhum grupo cadastrado ainda.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="caixa">
+    <h3>Termos mais buscados</h3>
+    <ul class="lista-simples">
+      {% for b in metricas.top_buscas %}
+        <li><span>"{{ b.termo }}"</span><strong>{{ b.total }}x</strong></li>
+      {% else %}
+        <li>Nenhuma busca registrada ainda.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

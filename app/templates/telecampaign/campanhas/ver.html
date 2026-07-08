@@ -1,0 +1,113 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}{{ campanha.nome }} · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">{{ campanha.nome }}</div>
+        <div class="page-subtitle">{{ campanha.grupo_nome }} · sessão {{ campanha.sessao_nome }}</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-{{ campanha.status }}">{{ campanha.status|status_label }}</span>
+        {% if campanha.status == 'ativa' %}
+        <form method="post" action="{{ url_for('campanhas.alterar_status', campanha_id=campanha.id) }}">
+            <input type="hidden" name="status" value="pausada">
+            <button class="btn btn-ghost btn-sm" type="submit">Pausar</button>
+        </form>
+        {% elif campanha.status == 'pausada' %}
+        <form method="post" action="{{ url_for('campanhas.alterar_status', campanha_id=campanha.id) }}">
+            <input type="hidden" name="status" value="ativa">
+            <button class="btn btn-primary btn-sm" type="submit">Reativar</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('campanhas.alterar_status', campanha_id=campanha.id) }}">
+            <input type="hidden" name="status" value="finalizada">
+            <button class="btn btn-ghost btn-sm" type="submit">Finalizar</button>
+        </form>
+        <form method="post" action="{{ url_for('campanhas.excluir', campanha_id=campanha.id) }}" onsubmit="return confirm('Excluir esta campanha e todas as suas mensagens?');">
+            <button class="btn btn-danger btn-sm" type="submit">Excluir</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 20px;">
+    <div class="section-title">Adicionar nova mensagem</div>
+    <form method="post" action="{{ url_for('campanhas.nova_mensagem', campanha_id=campanha.id) }}" class="grid" style="grid-template-columns: 1fr 140px 140px 100px; gap: 12px; align-items: end;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Texto</label>
+            <textarea name="texto" placeholder="Texto da mensagem..." required></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Horário</label>
+            <input type="time" name="horario" required>
+        </div>
+        <div class="checkbox-row" style="padding-bottom: 10px;">
+            <input type="checkbox" name="repetir" id="repetir-nova">
+            <label for="repetir-nova">Repetir diariamente</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+    </form>
+</div>
+
+<div class="table-wrap" style="margin-bottom: 20px;">
+    <div style="padding: 16px 18px 4px;">
+        <div class="section-title">Mensagens da campanha</div>
+    </div>
+    {% if mensagens %}
+    <table>
+        <thead>
+            <tr><th>Mensagem</th><th>Horário</th><th>Repetição</th><th>Último envio</th><th>Ativa</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for m in mensagens %}
+            <tr>
+                <td style="max-width: 340px;">{{ m.texto }}</td>
+                <td class="cell-mono">{{ m.horario }}</td>
+                <td class="cell-dim">{{ 'Diariamente' if m.repetir_diariamente else 'Uma vez' }}</td>
+                <td class="cell-dim">{{ m.ultimo_envio_data or '—' }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('campanhas.alternar_mensagem', mensagem_id=m.id) }}">
+                        <button type="submit" class="badge {{ 'badge-ativa' if m.ativo else 'badge-finalizada' }}" style="border:none; cursor:pointer;">
+                            {{ 'Ativa' if m.ativo else 'Inativa' }}
+                        </button>
+                    </form>
+                </td>
+                <td style="text-align:right;">
+                    <form method="post" action="{{ url_for('campanhas.excluir_mensagem', mensagem_id=m.id) }}" onsubmit="return confirm('Remover esta mensagem?');">
+                        <button class="btn btn-danger btn-sm" type="submit">Remover</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>Nenhuma mensagem cadastrada para esta campanha.</p></div>
+    {% endif %}
+</div>
+
+<div class="table-wrap">
+    <div style="padding: 16px 18px 4px;">
+        <div class="section-title">Histórico de envios</div>
+    </div>
+    {% if logs %}
+    <table>
+        <thead>
+            <tr><th>Status</th><th>Detalhe</th><th>Quando</th></tr>
+        </thead>
+        <tbody>
+            {% for l in logs %}
+            <tr>
+                <td><span class="badge badge-{{ l.status }}">{{ l.status|status_label }}</span></td>
+                <td class="cell-dim">{{ l.detalhe or '—' }}</td>
+                <td class="cell-dim">{{ l.enviado_em }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>Ainda não há registros de envio.</p></div>
+    {% endif %}
+</div>
+
+{% endblock %}

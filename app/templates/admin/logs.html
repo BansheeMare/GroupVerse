@@ -1,0 +1,59 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Logs — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Logs do sistema</h1>
+
+<div class="filtros" style="margin-bottom:20px;">
+  <a class="filtro-chip {{ 'ativo' if not tipo }}" href="{{ url_for('admin.logs') }}">Todos</a>
+  <a class="filtro-chip {{ 'ativo' if tipo == 'acesso' }}" href="{{ url_for('admin.logs', tipo='acesso') }}">Acessos</a>
+  <a class="filtro-chip {{ 'ativo' if tipo == 'clique' }}" href="{{ url_for('admin.logs', tipo='clique') }}">Cliques</a>
+  <a class="filtro-chip {{ 'ativo' if tipo == 'login' }}" href="{{ url_for('admin.logs', tipo='login') }}">Logins</a>
+  <a class="filtro-chip {{ 'ativo' if tipo == 'logout' }}" href="{{ url_for('admin.logs', tipo='logout') }}">Logouts</a>
+  <a class="filtro-chip {{ 'ativo' if tipo == 'cadastro' }}" href="{{ url_for('admin.logs', tipo='cadastro') }}">Cadastros</a>
+</div>
+
+<div class="duas-colunas">
+  <div>
+    <h3 style="margin-bottom:10px;">Eventos recentes</h3>
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead><tr><th>Tipo</th><th>Usuário</th><th>IP</th><th>Detalhes</th><th>Data/hora</th></tr></thead>
+        <tbody>
+          {% for l in logs %}
+          <tr>
+            <td><span class="badge badge--usuario">{{ l.tipo }}</span></td>
+            <td>{{ l.username or '—' }}</td>
+            <td style="font-family: var(--fonte-mono); font-size:.78rem;">{{ l.ip or '—' }}</td>
+            <td style="max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ l.detalhes }} | {{ l.user_agent }}">{{ l.detalhes or '—' }}</td>
+            <td>{{ l.criado_em | data_br }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Nenhum log encontrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="margin-bottom:10px;">Pesquisas recentes</h3>
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead><tr><th>Termo</th><th>Resultados</th><th>Quando</th></tr></thead>
+        <tbody>
+          {% for b in buscas %}
+          <tr>
+            <td>{{ b.termo or '(vazio)' }}</td>
+            <td>{{ b.resultados }}</td>
+            <td>{{ b.criado_em | data_br }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">Nenhuma pesquisa registrada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

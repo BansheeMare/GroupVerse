@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Pagamento — GroupVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px; max-width: 620px;">
+  <div class="secao__cabecalho">
+    <h1>Pagamento do impulsionamento</h1>
+    <a href="{{ url_for('main.minhas_compras') }}" class="btn btn--ghost">← Minhas compras</a>
+  </div>
+
+  <div class="caixa">
+    <h3>Resumo do pedido #{{ compra.id }}</h3>
+    <div class="checkout-resumo"><span>Grupo</span><span>{{ compra.grupo_nome }}</span></div>
+    <div class="checkout-resumo"><span>Plano</span><span>{{ compra.plano_nome }}</span></div>
+    <div class="checkout-resumo"><span>Visibilidade</span><span>+{{ compra.visibilidade }}</span></div>
+    <div class="checkout-resumo"><span>Duração</span><span>{{ compra.duracao_dias }} dias</span></div>
+    <div class="checkout-resumo"><span>Total</span><span>R$ {{ centavos_para_reais(compra.preco_centavos) }}</span></div>
+  </div>
+
+  <div class="caixa" style="text-align:center;">
+    <h3>Pagar com Pix</h3>
+
+    {% if compra.status == 'pendente' %}
+      <p class="prosa">Escaneie o QR Code abaixo ou use o Pix Copia e Cola para concluir o pagamento.</p>
+
+      <!-- ================================================================
+           TODO: inserir aqui o QR Code real do Pix (ou de outro meio de
+           pagamento). Duas opções simples:
+           1) Se `compra.pix_qr_url` estiver preenchido (imagem enviada/gerada
+              e salva com models.set_compra_pix), a imagem já aparece abaixo.
+           2) Ou troque este bloco por uma tag <img> apontando para a imagem
+              do QR Code gerada pelo seu gateway de pagamento.
+      ================================================================= -->
+      <div class="qr-placeholder">
+        {% if compra.pix_qr_url %}
+          <img src="{{ url_for('static', filename=compra.pix_qr_url) }}" alt="QR Code Pix">
+        {% else %}
+          <span>QR Code do Pix<br>(a inserir)</span>
+        {% endif %}
+      </div>
+
+      <div class="pix-copia-cola">
+        <input type="text" readonly value="{{ compra.pix_codigo or 'Código Pix copia-e-cola a inserir' }}">
+        <button type="button" class="btn btn--ghost btn--pequeno" onclick="navigator.clipboard.writeText(this.previousElementSibling.value)">Copiar</button>
+      </div>
+
+      <p class="prosa" style="margin-top:16px; font-size:.85rem;">
+        Assim que o pagamento for confirmado, a visibilidade do grupo é aplicada automaticamente —
+        não é necessário fazer mais nada nesta página.
+      </p>
+
+      <form method="post" action="{{ url_for('main.compra_cancelar', compra_id=compra.id) }}" style="margin-top:14px;" data-confirmar="Cancelar este pedido?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--perigo btn--pequeno">Cancelar pedido</button>
+      </form>
+
+    {% elif compra.status == 'aprovado' %}
+      <p class="prosa">✅ Pagamento aprovado! A visibilidade já foi aplicada ao grupo e fica ativa até {{ compra.fim_em | data_br }}.</p>
+    {% elif compra.status == 'expirado' %}
+      <p class="prosa">O período de visibilidade deste pedido já terminou.</p>
+    {% elif compra.status == 'recusado' %}
+      <p class="prosa">Este pagamento foi recusado. Você pode voltar e escolher um plano novamente.</p>
+    {% else %}
+      <p class="prosa">Este pedido foi cancelado.</p>
+    {% endif %}
+
+    <span class="badge badge--{{ compra.status }}" style="margin-top:10px; display:inline-block;">{{ compra.status | capitalize }}</span>
+  </div>
+</div>
+{% endblock %}

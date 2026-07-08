@@ -1,0 +1,48 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Usuários — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Usuários ({{ usuarios|length }})</h1>
+
+<div class="tabela-wrapper">
+  <table class="tabela">
+    <thead>
+      <tr><th>Usuário</th><th>E-mail</th><th>Nível</th><th>Grupos</th><th>Status</th><th>Criado em</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      {% for u in usuarios %}
+      <tr>
+        <td><strong>{{ u.username }}</strong></td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge--{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ u.total_grupos }}</td>
+        <td>{{ 'Ativo' if u.ativo else 'Desativado' }}</td>
+        <td>{{ u.criado_em | data_br }}</td>
+        <td class="tabela-acoes">
+          <form method="post" action="{{ url_for('admin.usuario_role', user_id=u.id) }}" style="display:flex; gap:6px;">
+            {{ form.hidden_tag() }}
+            <select name="role" class="select-mini">
+              <option value="usuario" {% if u.role == 'usuario' %}selected{% endif %}>Usuário</option>
+              <option value="moderador" {% if u.role == 'moderador' %}selected{% endif %}>Moderador</option>
+              <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+            <button class="btn btn--ghost btn--pequeno" type="submit">Salvar</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.usuario_status', user_id=u.id) }}">
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="ativo" value="{{ 0 if u.ativo else 1 }}">
+            <button class="btn btn--ghost btn--pequeno" type="submit">{{ 'Desativar' if u.ativo else 'Ativar' }}</button>
+          </form>
+          {% if u.id != current_user.id %}
+          <form method="post" action="{{ url_for('admin.usuario_excluir', user_id=u.id) }}" data-confirmar="Excluir o usuário &quot;{{ u.username }}&quot;? Todos os grupos dele também serão excluídos.">
+            {{ form.hidden_tag() }}
+            <button class="btn btn--perigo btn--pequeno" type="submit">Excluir</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

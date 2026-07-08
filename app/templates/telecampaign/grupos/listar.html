@@ -1,0 +1,53 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Grupos · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Grupos</div>
+        <div class="page-subtitle">Grupos e canais disponíveis para suas campanhas</div>
+    </div>
+    <a href="{{ url_for('grupos.novo') }}" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar grupo
+    </a>
+</div>
+
+{% if grupos %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Nome</th><th>ID do Telegram</th><th>Sessão</th><th>Tipo</th><th>Campanhas</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for g in grupos %}
+            <tr>
+                <td>{{ g.nome }}</td>
+                <td class="cell-mono">{{ g.telegram_id }}</td>
+                <td class="cell-dim">{{ g.sessao_nome }}</td>
+                <td class="cell-dim">{{ g.tipo or '—' }}</td>
+                <td class="cell-dim">{{ g.total_campanhas }}</td>
+                <td style="text-align:right;">
+                    <form method="post" action="{{ url_for('grupos.excluir', grupo_id=g.id) }}" onsubmit="return confirm('Remover este grupo?');">
+                        <button class="btn btn-danger btn-sm" type="submit">Remover</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-wrap">
+    <div class="empty-state">
+        <div class="icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <h3>Nenhum grupo cadastrado</h3>
+        <p>Adicione um grupo pelo ID ou escolhendo em uma lista de conversas de uma sessão.</p>
+        <a href="{{ url_for('grupos.novo') }}" class="btn btn-primary">Adicionar grupo</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

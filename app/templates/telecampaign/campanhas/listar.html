@@ -1,0 +1,53 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Campanhas · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Campanhas</div>
+        <div class="page-subtitle">Suas campanhas de envio automático de mensagens</div>
+    </div>
+    <a href="{{ url_for('campanhas.nova') }}" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Nova campanha
+    </a>
+</div>
+
+{% if campanhas %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Nome</th><th>Grupo</th><th>Sessão</th><th>Mensagens</th><th>Envios</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for c in campanhas %}
+            <tr onclick="window.location='{{ url_for('campanhas.ver', campanha_id=c.id) }}'" style="cursor:pointer;">
+                <td>{{ c.nome }}</td>
+                <td class="cell-dim">{{ c.grupo_nome }}</td>
+                <td class="cell-dim">{{ c.sessao_nome }}</td>
+                <td class="cell-dim">{{ c.total_mensagens }}</td>
+                <td>
+                    <span style="color: var(--accent-green);">{{ c.total_sucesso }}</span>
+                    <span class="cell-dim"> / </span>
+                    <span style="color: var(--accent-red);">{{ c.total_erro }}</span>
+                </td>
+                <td><span class="badge badge-{{ c.status }}">{{ c.status|status_label }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-wrap">
+    <div class="empty-state">
+        <div class="icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7-7 18-2.5-7.5L3 11z"/></svg>
+        </div>
+        <h3>Nenhuma campanha criada</h3>
+        <p>Crie uma campanha vinculando um grupo, uma sessão e as mensagens agendadas.</p>
+        <a href="{{ url_for('campanhas.nova') }}" class="btn btn-primary">Nova campanha</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

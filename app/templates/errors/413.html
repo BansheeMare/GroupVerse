@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Arquivo muito grande{% endblock %}
+{% block content %}
+<div class="pagina-erro">
+  <div class="pagina-erro__codigo">413</div>
+  <h1>Arquivo muito grande</h1>
+  <p style="color:var(--texto-muted); margin-bottom:20px;">O arquivo enviado ultrapassa o limite de 6 MB. Tente uma imagem menor.</p>
+  <a class="btn btn--primary" href="javascript:history.back()">Voltar</a>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Grupos — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Grupos ({{ grupos|length }})</h1>
+
+<div class="tabela-wrapper">
+  <table class="tabela">
+    <thead>
+      <tr><th>Nome</th><th>Plataforma</th><th>Dono</th><th>Categoria</th><th>Prioridade</th><th>Views</th><th>Cliques</th><th>Status</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      {% for g in grupos %}
+      <tr>
+        <td><a href="{{ url_for('main.grupo_detalhe', grupo_id=g.id) }}" target="_blank"><strong>{{ g.nome }}</strong></a></td>
+        <td>{{ g.plataforma | plataforma_nome }}</td>
+        <td>{{ g.dono_username }}</td>
+        <td>{{ g.categoria_nome or '—' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.grupo_prioridade', grupo_id=g.id) }}" style="display:flex; gap:6px;">
+            {{ form.hidden_tag() }}
+            <input type="number" name="prioridade" value="{{ g.prioridade }}" min="0" max="1000" class="input-mini">
+            <button class="btn btn--ghost btn--pequeno" type="submit">OK</button>
+          </form>
+        </td>
+        <td>{{ g.visualizacoes }}</td>
+        <td>{{ g.cliques }}</td>
+        <td>{{ 'Ativo' if g.aprovado else 'Pendente' }}</td>
+        <td class="tabela-acoes">
+          <form method="post" action="{{ url_for('admin.grupo_aprovacao', grupo_id=g.id) }}">
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="aprovado" value="{{ 0 if g.aprovado else 1 }}">
+            <button class="btn btn--ghost btn--pequeno" type="submit">{{ 'Ocultar' if g.aprovado else 'Aprovar' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.grupo_excluir', grupo_id=g.id) }}" data-confirmar="Excluir o grupo &quot;{{ g.nome }}&quot;?">
+            {{ form.hidden_tag() }}
+            <button class="btn btn--perigo btn--pequeno" type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

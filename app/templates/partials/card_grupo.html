@@ -1,0 +1,37 @@
+{% macro card_grupo(grupo) %}
+<article class="card-grupo" data-plataforma="{{ grupo.plataforma }}">
+  <div class="card-grupo__banner" style="{% if grupo.banner_url %}background-image:url('{{ url_for('static', filename=grupo.banner_url) }}');{% endif %}">
+    <span class="card-grupo__plataforma">
+      {% if grupo.plataforma == 'discord' %}🎮 Discord
+      {% elif grupo.plataforma == 'telegram' %}✈️ Telegram
+      {% else %}💬 WhatsApp{% endif %}
+    </span>
+    {% if grupo.prioridade > 0 %}<span class="card-grupo__prioridade">⭐ Destaque</span>{% endif %}
+  </div>
+  <div class="card-grupo__corpo">
+    <div class="card-grupo__topo">
+      <div class="card-grupo__icone" style="{% if grupo.imagem_url %}background-image:url('{{ url_for('static', filename=grupo.imagem_url) }}');{% endif %}">
+        {% if not grupo.imagem_url %}{{ grupo.nome[0]|upper }}{% endif %}
+      </div>
+    </div>
+    <div>
+      <div class="card-grupo__nome">{{ grupo.nome }}</div>
+      {% if grupo.categoria_nome %}<div class="card-grupo__categoria">{{ grupo.categoria_nome }}</div>{% endif %}
+    </div>
+    <p class="card-grupo__desc">{{ grupo.descricao_curta }}</p>
+    {% if grupo.tags %}
+      <div class="card-grupo__tags">
+        {% for tag in grupo.tags[:4] %}
+          <a class="tag" href="{{ url_for('main.index', tag=tag.nome) }}">#{{ tag.nome }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="card-grupo__rodape">
+      <div class="card-grupo__stats">
+        <span>👁 {{ grupo.visualizacoes }}</span>
+      </div>
+      <a class="btn-entrar" href="{{ url_for('main.grupo_detalhe', grupo_id=grupo.id) }}">Ver grupo →</a>
+    </div>
+  </div>
+</article>
+{% endmacro %}

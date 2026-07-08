@@ -1,0 +1,60 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Compras de visibilidade — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Compras de visibilidade</h1>
+<p class="prosa">
+  Ao marcar um pedido como <strong>aprovado</strong>, a visibilidade do plano é somada imediatamente
+  à prioridade do grupo. Ao final da duração contratada, o sistema remove o bônus automaticamente.
+</p>
+
+<div class="filtros-rapidos" style="display:flex; gap:8px; margin: 16px 0; flex-wrap:wrap;">
+  <a href="{{ url_for('admin.compras') }}" class="btn btn--pequeno {{ 'btn--primary' if not status else 'btn--ghost' }}">Todos</a>
+  <a href="{{ url_for('admin.compras', status='pendente') }}" class="btn btn--pequeno {{ 'btn--primary' if status == 'pendente' else 'btn--ghost' }}">Pendentes</a>
+  <a href="{{ url_for('admin.compras', status='aprovado') }}" class="btn btn--pequeno {{ 'btn--primary' if status == 'aprovado' else 'btn--ghost' }}">Aprovados</a>
+  <a href="{{ url_for('admin.compras', status='expirado') }}" class="btn btn--pequeno {{ 'btn--primary' if status == 'expirado' else 'btn--ghost' }}">Expirados</a>
+  <a href="{{ url_for('admin.compras', status='recusado') }}" class="btn btn--pequeno {{ 'btn--primary' if status == 'recusado' else 'btn--ghost' }}">Recusados</a>
+</div>
+
+{% if compras %}
+<div class="tabela-wrapper">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>#</th><th>Grupo</th><th>Usuário</th><th>Plano</th><th>Valor</th>
+        <th>Status</th><th>Válido até</th><th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in compras %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.grupo_nome }}</td>
+        <td>{{ c.usuario_username }}</td>
+        <td>{{ c.plano_nome }} (+{{ c.visibilidade }} / {{ c.duracao_dias }}d)</td>
+        <td>R$ {{ "%.2f"|format(c.preco_centavos / 100) }}</td>
+        <td><span class="badge badge--{{ c.status }}">{{ c.status | capitalize }}</span></td>
+        <td>{{ c.fim_em | data_br if c.fim_em else '—' }}</td>
+        <td class="tabela-acoes">
+          {% if c.status == 'pendente' %}
+          <form method="post" action="{{ url_for('admin.compra_aprovar', compra_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--primary btn--pequeno" type="submit">Aprovar pagamento</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.compra_recusar', compra_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--perigo btn--pequeno" type="submit">Recusar</button>
+          </form>
+          {% else %}
+            —
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="vazio"><div class="vazio__icone">🧾</div><p>Nenhum pedido encontrado.</p></div>
+{% endif %}
+{% endblock %}

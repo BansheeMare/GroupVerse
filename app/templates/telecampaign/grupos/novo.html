@@ -1,0 +1,138 @@
+{% extends "telecampaign/base.html" %}
+{% block title %}Adicionar grupo · TeleCampaign{% endblock %}
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <div class="page-title">Adicionar grupo</div>
+        <div class="page-subtitle">Escolha pelo ID do Telegram ou selecione em uma lista de conversas</div>
+    </div>
+</div>
+
+{% if not sessoes %}
+<div class="card">
+    <div class="empty-state" style="padding: 30px 10px;">
+        <p>Você precisa de ao menos uma sessão ativa para adicionar grupos.</p>
+        <a href="{{ url_for('sessoes.nova') }}" class="btn btn-primary">Conectar sessão</a>
+    </div>
+</div>
+{% else %}
+
+<div class="card form-section">
+    <div class="form-group">
+        <label>Sessão</label>
+        <select id="sessao_select" name="sessao_id">
+            {% for s in sessoes %}
+            <option value="{{ s.id }}">{{ s.nome }} ({{ s.telefone }})</option>
+            {% endfor %}
+        </select>
+        <div class="hint">A sessão usada para localizar o grupo.</div>
+    </div>
+
+    <button type="button" class="btn btn-ghost btn-block" id="abrir-modal-btn" style="margin-bottom: 22px;">
+        Escolher em uma lista de grupos
+    </button>
+
+    <div style="display:flex; align-items:center; gap:10px; margin: 4px 0 20px; color: var(--text-faint); font-size: 12px;">
+        <div style="flex:1; height:1px; background: var(--border-soft);"></div>
+        ou adicione manualmente
+        <div style="flex:1; height:1px; background: var(--border-soft);"></div>
+    </div>
+
+    <form method="post" id="form-manual">
+        <input type="hidden" name="sessao_id" id="sessao_id_hidden">
+        <div class="form-group">
+            <label>ID do grupo no Telegram</label>
+            <input type="text" name="telegram_id" placeholder="-1001234567890" required>
+        </div>
+        <div class="form-group">
+            <label>Nome (opcional)</label>
+            <input type="text" name="nome" placeholder="Deixe em branco para buscar automaticamente">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Adicionar grupo</button>
+    </form>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Selecione um grupo</h3>
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const sessaoSelect = document.getElementById('sessao_select');
+const sessaoHidden = document.getElementById('sessao_id_hidden');
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalBody = document.getElementById('modal-body');
+
+function syncHidden() { sessaoHidden.value = sessaoSelect.value; }
+sessaoSelect.addEventListener('change', syncHidden);
+syncHidden();
+
+const buscarDialogosUrlBase = "{{ url_for('grupos.buscar_dialogos', sessao_id=0) }}";
+
+document.getElementById('abrir-modal-btn').addEventListener('click', () => {
+    modalBackdrop.classList.add('open');
+    modalBody.innerHTML = '<div class="spinner"></div>';
+    fetch(buscarDialogosUrlBase.replace(/0$/, sessaoSelect.value))
+        .then(r => r.json())
+        .then(data => {
+            if (data.erro) {
+                modalBody.innerHTML = `<p style="padding:16px; color: var(--accent-red); font-size: 13px;">${data.erro}</p>`;
+                return;
+            }
+            if (!data.grupos.length) {
+                modalBody.innerHTML = `<p style="padding:16px; color: var(--text-dim); font-size: 13px;">Nenhum grupo ou canal encontrado nessa conta.</p>`;
+                return;
+            }
+            modalBody.innerHTML = '';
+            data.grupos.forEach(g => {
+                const item = document.createElement('div');
+                item.className = 'dialog-item';
+                item.innerHTML = `
+                    <div>
+                        <div class="name">${g.nome}</div>
+                        <div class="meta">${g.tipo} · ${g.telegram_id}</div>
+                    </div>
+                    ${g.ja_cadastrado ? '<span class="tag-added">adicionado</span>' : '<span class="btn btn-ghost btn-sm">adicionar</span>'}
+                `;
+                if (!g.ja_cadastrado) {
+                    item.addEventListener('click', () => {
+                        fetch("{{ url_for('grupos.adicionar_rapido') }}", {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                sessao_id: sessaoSelect.value,
+                                telegram_id: g.telegram_id,
+                                nome: g.nome,
+                                tipo: g.tipo,
+                            })
+                        }).then(r => r.json()).then(res => {
+                            if (res.ok) {
+                                window.location = "{{ url_for('grupos.listar') }}";
+                            } else {
+                                alert(res.erro || 'Erro ao adicionar grupo.');
+                            }
+                        });
+                    });
+                }
+                modalBody.appendChild(item);
+            });
+        })
+        .catch(() => {
+            modalBody.innerHTML = '<p style="padding:16px; color: var(--accent-red); font-size: 13px;">Erro ao buscar grupos dessa sessão.</p>';
+        });
+});
+
+document.getElementById('modal-close-btn').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); });
+</script>
+
+{% endif %}
+{% endblock %}

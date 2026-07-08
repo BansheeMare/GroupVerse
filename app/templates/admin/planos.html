@@ -1,0 +1,113 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Planos de visibilidade — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Planos de visibilidade ({{ planos|length }})</h1>
+<p class="prosa">
+  Cada plano define quanto soma na prioridade do grupo (visibilidade) e por quantos dias esse bônus
+  fica ativo. Quando um pedido é aprovado, a visibilidade é somada na hora; ao final da duração ela
+  é removida automaticamente.
+</p>
+
+<div class="caixa" style="max-width:520px;">
+  <h3>Novo plano</h3>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="campo">
+      {{ form.nome.label }}
+      {{ form.nome(placeholder="Ex: Ouro") }}
+      {% for erro in form.nome.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="campo">
+      {{ form.descricao.label }}
+      {{ form.descricao(placeholder="Ex: Maior destaque possível") }}
+    </div>
+    <div class="campo-linha">
+      <div class="campo">
+        {{ form.visibilidade.label }}
+        {{ form.visibilidade(placeholder="Ex: 120") }}
+        {% for erro in form.visibilidade.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+      </div>
+      <div class="campo">
+        {{ form.duracao_dias.label }}
+        {{ form.duracao_dias(placeholder="Ex: 30") }}
+        {% for erro in form.duracao_dias.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="campo">
+      {{ form.preco_reais.label }}
+      {{ form.preco_reais(placeholder="Ex: 39,90") }}
+      {% for erro in form.preco_reais.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn--primary">Adicionar plano</button>
+  </form>
+</div>
+
+<h2 style="font-size:1.05rem; margin: 30px 0 12px;">Planos existentes</h2>
+
+{% if planos %}
+<div class="tabela-wrapper">
+  <table class="tabela">
+    <thead>
+      <tr><th>Editar plano</th></tr>
+    </thead>
+    <tbody>
+      {% for p in planos %}
+      <tr>
+        <td style="padding:0;">
+          <form method="post" action="{{ url_for('admin.plano_editar', plano_id=p.id) }}"
+                style="display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding:14px 16px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:.75rem; color:var(--texto-muted);">
+              Nome
+              <input type="text" name="nome" value="{{ p.nome }}" class="select-mini" style="min-width:120px;">
+            </label>
+
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:.75rem; color:var(--texto-muted);">
+              Descrição
+              <input type="text" name="descricao" value="{{ p.descricao }}" class="select-mini" style="min-width:220px;">
+            </label>
+
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:.75rem; color:var(--texto-muted);">
+              Visibilidade
+              <input type="number" name="visibilidade" value="{{ p.visibilidade }}" class="select-mini" style="width:90px;">
+            </label>
+
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:.75rem; color:var(--texto-muted);">
+              Duração (dias)
+              <input type="number" name="duracao_dias" value="{{ p.duracao_dias }}" class="select-mini" style="width:90px;">
+            </label>
+
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:.75rem; color:var(--texto-muted);">
+              Preço (R$)
+              <input type="text" name="preco_reais" value="{{ centavos_para_reais(p.preco_centavos) }}" class="select-mini" style="width:90px;">
+            </label>
+
+            <span style="margin-bottom:4px;">
+              {% if p.ativo %}<span class="badge badge--usuario">Ativo</span>{% else %}<span class="badge badge--moderador">Inativo</span>{% endif %}
+            </span>
+
+            <button class="btn btn--ghost btn--pequeno" type="submit">Salvar</button>
+          </form>
+          <div class="tabela-acoes" style="padding:0 16px 14px;">
+            <form method="post" action="{{ url_for('admin.plano_status', plano_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="ativo" value="{{ 0 if p.ativo else 1 }}">
+              <button class="btn btn--ghost btn--pequeno" type="submit">{{ 'Desativar' if p.ativo else 'Ativar' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.plano_excluir', plano_id=p.id) }}" data-confirmar="Excluir o plano &quot;{{ p.nome }}&quot;?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn--perigo btn--pequeno" type="submit">Excluir</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="vazio"><div class="vazio__icone">🚀</div><p>Nenhum plano cadastrado ainda.</p></div>
+{% endif %}
+{% endblock %}

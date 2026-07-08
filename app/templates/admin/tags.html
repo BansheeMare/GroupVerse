@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tags — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Tags ({{ tags|length }})</h1>
+
+<div class="caixa" style="max-width:420px;">
+  <h3>Nova tag</h3>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="campo">
+      {{ form.nome(placeholder="Ex: free-fire") }}
+      {% for erro in form.nome.errors %}<div class="campo-erro">{{ erro }}</div>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn--primary">Adicionar</button>
+  </form>
+</div>
+
+<div class="tabela-wrapper" style="margin-top:20px;">
+  <table class="tabela">
+    <thead><tr><th>Nome</th><th>Grupos</th><th>Ações</th></tr></thead>
+    <tbody>
+      {% for t in tags %}
+      <tr>
+        <td>
+          <form method="post" action="{{ url_for('admin.tag_editar', tag_id=t.id) }}" style="display:flex; gap:6px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="nome" value="{{ t.nome }}" class="select-mini" style="min-width:180px;">
+            <button class="btn btn--ghost btn--pequeno" type="submit">Salvar</button>
+          </form>
+        </td>
+        <td>{{ t.total_grupos }}</td>
+        <td class="tabela-acoes">
+          <form method="post" action="{{ url_for('admin.tag_excluir', tag_id=t.id) }}" data-confirmar="Excluir a tag &quot;{{ t.nome }}&quot;?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--perigo btn--pequeno" type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
